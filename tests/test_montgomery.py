@@ -35,7 +35,7 @@ def test_redc_random():
 
     for N in moduli:
         ctx = MontgomeryContext(N)
-        r_inverse = ctx._mod_inverse(ctx.R, N)
+        r_inverse = pow(ctx.R, -1, N)
 
         for _ in range(500):
             T = rng.randrange(ctx.R * N)
@@ -261,3 +261,13 @@ def test_montgomery_power_operation_counters():
     # 1 REDC при обратном преобразовании
     assert ctx.stats.redc == 7
 
+def test_redc_valid_boundaries():
+    ctx = MontgomeryContext(19)
+    upper = ctx.R * ctx.N - 1
+
+    assert ctx.redc(0, trace=True) == 0
+    assert ctx.last_trace["correction_applied"] is False
+
+    expected = (upper * pow(ctx.R, -1, ctx.N)) % ctx.N
+    assert ctx.redc(upper, trace=True) == expected
+    assert ctx.last_trace["correction_applied"] is True

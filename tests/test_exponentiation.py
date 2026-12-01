@@ -2,6 +2,7 @@ import random
 import pytest
 
 from exponentiation import Exponentiation
+from montgomery import MontgomeryContext
 
 
 def test_binary_example():
@@ -192,13 +193,13 @@ def test_q_ary_operation_counters():
     # Предвычисление: 2 умножения
     # Основное вычисление: 2 квадрата и 1 умножение
 
-    assert algorithm.precomputation_stats["multiplications"] == 3
+    assert algorithm.precomputation_stats["multiplications"] == 2
 
     assert algorithm.execution_stats["squarings"] == 2
     assert algorithm.execution_stats["multiplications"] == 1
 
     assert algorithm.stats.squarings == 2
-    assert algorithm.stats.multiplications == 4
+    assert algorithm.stats.multiplications == 3
     assert algorithm.stats.redc == 0
 
 
@@ -346,3 +347,21 @@ def test_sliding_window_trace():
     )
 
     assert trace[-1]["stage"] == "result"
+
+def test_all_methods_against_pow_1024_bits():
+    rng = random.Random(42)
+    high_bit = 1 << 1023
+    algorithm = Exponentiation()
+
+    for _ in range(3):
+        modulus = rng.getrandbits(1024) | high_bit | 1
+        exponent = rng.getrandbits(1024) | high_bit
+        base = rng.randrange(2, modulus)
+        expected = pow(base, exponent, modulus)
+
+        assert algorithm.binary_left_to_right(base, exponent, modulus) == expected
+        assert algorithm.q_ary(base, exponent, modulus, k=4) == expected
+        assert algorithm.sliding_window(base, exponent, modulus, w=4) == expected
+
+        context = MontgomeryContext(modulus)
+        assert context.pow_montgomery(base, exponent) == expected

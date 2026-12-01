@@ -1,5 +1,6 @@
 from cache import PrecomputationCache
 from dataclasses import dataclass
+from time import perf_counter_ns
 
 
 @dataclass
@@ -158,6 +159,8 @@ class Exponentiation:
             raise ValueError("Параметр k должен быть не меньше 1")
 
         # Сброс статистики и трассировки
+        self.precomputation_ns = 0
+        self.execution_ns = 0
         self.stats.reset()
         self.last_trace = []
 
@@ -237,12 +240,13 @@ class Exponentiation:
                     "cache_key": cache_key,
                 })
 
-            table = [0] * (q + 1)
+            started_ns = perf_counter_ns()
+            table = [0] * (q)
 
             table[0] = 1 % modulus
             table[1] = base
 
-            for j in range(2, q + 1):
+            for j in range(2, q):
 
                 table[j] = (
                     table[j - 1] * base
@@ -258,9 +262,12 @@ class Exponentiation:
                         "value": table[j],
                     })
 
+            self.precomputation_ns = perf_counter_ns() - started_ns
+
             if cache is not None:
                 cache.put(cache_key, table)
 
+        started_ns = perf_counter_ns()
         # Инициализация аккумулятора
         accumulator = table[digits[0]]
 
@@ -316,6 +323,8 @@ class Exponentiation:
                         "accumulator": accumulator,
                     })
 
+        self.execution_ns = perf_counter_ns() - started_ns
+
         if trace:
             self.last_trace.append({
                 "stage": "result",
@@ -360,6 +369,8 @@ class Exponentiation:
             raise ValueError("Размер окна должен быть не меньше 1")
 
         # Сброс статистики
+        self.precomputation_ns = 0
+        self.execution_ns = 0
         self.stats.reset()
         self.last_trace = []
 
@@ -429,6 +440,7 @@ class Exponentiation:
                     "cache_key": cache_key,
                 })
 
+            started_ns = perf_counter_ns()
             table = {
                 1: base
             }
@@ -463,9 +475,12 @@ class Exponentiation:
                             "value": table[odd],
                         })
 
+            self.precomputation_ns = perf_counter_ns() - started_ns
+
             if cache is not None:
                 cache.put(cache_key, table)
 
+        started_ns = perf_counter_ns()
 
         # Основное вычисление
         accumulator = 1
@@ -569,6 +584,8 @@ class Exponentiation:
 
             # Переход к следующему биту
             i = j
+
+        self.execution_ns = perf_counter_ns() - started_ns
 
         if trace:
             self.last_trace.append({

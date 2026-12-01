@@ -223,7 +223,6 @@ class MontgomeryContext:
 
         # Двоичное представление показателя
         binary_exponent = bin(exponent)[2:]
-        print(f"\nBINARY EXP: {binary_exponent}\n")
 
         if trace:
             self.last_power_trace.append({

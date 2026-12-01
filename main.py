@@ -43,9 +43,6 @@ def main():
     print(f"Показатель: {exponent}")
     print(f"Модуль: {modulus}")
 
-    # Эталонный результат
-    expected = pow(base, exponent, modulus)
-
     # Метод Монтгомери
     montgomery = MontgomeryContext(modulus)
 
@@ -110,16 +107,14 @@ def main():
     # Сравнение результатов
     print("\nПроверка результатов")
 
-    print("Библиотечный результат:", expected)
-
-    print("Монтгери:", result_mont == expected)
-    print("Бинарный:", result_binary == expected)
-    print("q-арный:", result_q_ary == expected)
+    print("Монтгомери:", result_mont == result_q_ary)
+    print("Бинарный:", result_binary == result_mont)
+    print("q-арный:", result_q_ary == result_binary)
 
     for w, result in window_results.items():
         print(
             f"Скользящее окно (w={w}):",
-            result == expected
+            result == result_binary
         )
 
     # Демонстрация кэширования

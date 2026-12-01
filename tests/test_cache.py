@@ -18,7 +18,7 @@ def test_q_ary_cache_reuse():
     assert cache.cache_hits == 0
 
     # Проверяем, что предвычисления выполнены
-    assert algorithm.precomputation_stats["multiplications"] == 3
+    assert algorithm.precomputation_stats["multiplications"] == 2
 
     # Второй запрос
     result2 = algorithm.q_ary(
